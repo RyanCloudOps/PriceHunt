@@ -1,6 +1,6 @@
 # Notas de sesión: dónde nos quedamos
 
-Última actualización: 2026-10-06 (tarde)
+Última actualización: 2026-11-22
 
 ## Qué estamos haciendo
 
@@ -44,6 +44,12 @@ Desarrollar **PriceHunt** (repo `RyanCloudOps/PriceHunt`) en WSL2 Debian 13. Tra
 - OcasionPlus: solo se miran 300 coches por marca (15 páginas), sin orden por precio, así que puede haber baratos que no se vean.
 
 ## Ideas para mañana
+
+**Arreglado (2026-11-22): MediaMarkt volvía 0 ofertas.** Quitaron el JSON-LD y la tarjeta pasó a `mms-cofr-product-card`; el scraper ahora lee las tarjetas (precio tachado en `mms-strike-price-type-*`). Además escriben los miles sin punto («1219,00€») y la regex leía «219,00»: corregido. Refresco #36: tecnología 415 ofertas (MediaMarkt 296), coches 381 (OcasionPlus). En Windows se lanza con `.\scripts\pricehunt.ps1 up`; los tests y ruff se pueden pasar en un contenedor `python:3.12-slim` con `backend/` montado (el `.venv` es de WSL).
+
+**PRIORIDAD: Das WeltAuto da 403** (anti-bot, incluso en `robots.txt`) desde 2026-11-22: 0 coches. No se intenta saltar; decidir si se desactiva.
+
+**LDLC solo da 19 ofertas**: revisar si también ha cambiado el HTML.
 
 0. **Coches, marcas oficiales** (sondeado, nada implementado): Das WeltAuto devuelve 0 para VW y Audi, investigar si es fallo del scraper. Toyota Plus (`toyota.es/coches-segunda-mano`) no trae los coches en el HTML: los carga un componente JS desde `usc-webcomponents.toyota-europe.com` / `used-car-publisher.toyota-europe.com`; comprobar el `robots.txt` de esos hosts antes de usarlos. Audi.es da 403. Kia, Renault y Nissan sin mirar a fondo.
 

@@ -70,29 +70,50 @@ def test_ldlc_parse():
 
 
 MM_HTML = """
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[
- {"@type":"ListItem","position":1,"item":{"@type":"Product","name":"Ratón gaming - Corsair Harpoon V2",
-  "image":"https://assets.mmsrg.com/x","offers":{"@type":"Offer","price":49.99,"priceCurrency":"EUR"},
-  "url":"https://www.mediamarkt.es/es/product/_raton-corsair-harpoon-1672263.html"}},
- {"@type":"ListItem","position":2,"item":{"@type":"Product","name":"Teclado Corsair K65",
-  "offers":{"@type":"Offer","price":99.0,"priceCurrency":"EUR"},
-  "url":"https://www.mediamarkt.es/es/product/_teclado-k65-555.html"}}
-]}</script>
-<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>
-<div data-test="mms-product-card">
-  <a href="/es/product/_raton-corsair-harpoon-1672263.html">x</a>
-  <span>-28%</span><span>69,99 €</span><span>49,99 €</span>
+<div data-test="mms-cofr-product-card">
+  <a href="/es/product/_raton-corsair-harpoon-1672263.html">
+    <img src="https://assets.mmsrg.com/x" alt="Ratón">
+    <h3 data-test="product-list-item-link">Ratón gaming - Corsair Harpoon V2</h3>
+  </a>
+  <span>Reacondicionado desde 29,– €</span>
+  <div data-test="cofr-price mms-price">
+    <span>-28%</span>
+    <div data-test="mms-strike-price-type-xop">
+      <span aria-hidden="true">69,99 €</span><span>69,99€</span>
+    </div>
+    <div><span aria-hidden="true">49,99 €</span><span>49,99€</span></div>
+    <span>Simula tu financiación*</span>
+  </div>
 </div>
-<div data-test="mms-product-card"><a href="/es/product/_teclado-k65-555.html">x</a><span>99,00 €</span></div>
+<div data-test="mms-cofr-product-card">
+  <a href="/es/product/_teclado-k65-555.html"><h3 data-test="product-list-item-link">Teclado Corsair K65</h3></a>
+  <div data-test="cofr-price mms-price"><span aria-hidden="true">99,– €</span><span>99,00€</span></div>
+</div>
+<div data-test="mms-cofr-product-card">
+  <a href="/es/product/_apple-iphone-air-777.html"><h3 data-test="product-list-item-link">iPhone Air</h3></a>
+  <div data-test="cofr-price mms-price">
+    <div data-test="mms-strike-price-type-xop"><span>1219,– €</span><span>1219,00€</span></div>
+    <div><span>1018,– €</span><span>1018,00€</span></div>
+  </div>
+</div>
 """
 
 
 def test_mediamarkt_parse():
     items = MediaMarktScraper.parse(MM_HTML)
-    assert [i.external_id for i in items] == ["1672263", "555"]
+    assert [i.external_id for i in items] == ["1672263", "555", "777"]
+    assert items[0].title == "Ratón gaming - Corsair Harpoon V2"
+    assert (
+        items[0].url == "https://www.mediamarkt.es/es/product/_raton-corsair-harpoon-1672263.html"
+    )
+    assert items[0].image_url == "https://assets.mmsrg.com/x"
     assert items[0].price == Decimal("49.99")
     assert items[0].original_price == Decimal("69.99")
+    assert items[1].price == Decimal("99.00")
     assert items[1].original_price is None
+    # Miles sin separador: no debe leerse «219,00» ni «018,00»
+    assert items[2].price == Decimal("1018.00")
+    assert items[2].original_price == Decimal("1219.00")
 
 
 def test_amazon_parse_v1_and_v2():
@@ -262,7 +283,7 @@ def test_mediamarkt_quotes_brand_and_paginates():
         httpx.Response(200, text="no debería pedirse"),
     ]
     items = MediaMarktScraper(Settings(scrape_delay_seconds=0, max_pages=3)).search("samsung")
-    assert len(items) == 2
+    assert len(items) == 3
     assert route.call_count == 2
     first, second = (c.request.url.params for c in route.calls)
     assert first["query"] == '"samsung"' and first["brand"] == "SAMSUNG" and "page" not in first
@@ -277,7 +298,7 @@ def test_mediamarkt_falls_back_without_brand_filter():
         httpx.Response(200, text=MM_HTML + '"pageCount":1'),
     ]
     items = MediaMarktScraper(Settings(scrape_delay_seconds=0)).search("hyperx")
-    assert len(items) == 2
+    assert len(items) == 3
     with_brand, without = (c.request.url.params for c in route.calls)
     assert with_brand["brand"] == "HYPERX" and "brand" not in without
 
