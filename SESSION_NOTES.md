@@ -51,6 +51,10 @@ Desarrollar **PriceHunt** (repo `RyanCloudOps/PriceHunt`) en WSL2 Debian 13. Tra
 
 **LDLC solo da 19 ofertas**: revisar si también ha cambiado el HTML.
 
+**GitHub Actions: el workflow Release falla** (todas sus ejecuciones desde 2026-10-02; la última, tras el commit `907b802`). En la de 2026-11-22 el paso «Escaneo de la imagen publicada» (Trivy, solo CRITICAL) de la imagen `pricehunt-web` encontró 3 CVE críticos en paquetes de la imagen base `nginxinc/nginx-unprivileged:1.27-alpine` (`brotli-libs`, `libcrypto3`), todos con versión corregida. Las fallidas de octubre no se han revisado. No afecta a la web en local, pero no se publican imágenes en `ghcr.io`.
+- Siguiente paso: probar la PR #12 de Dependabot (`1.27-alpine` → `1.29-alpine`) y comprobar que Release pasa.
+- Después, revisar las otras 10 PRs de Dependabot abiertas (vite, three, python 3.15, node 25, grupo pip y acciones de GitHub). La #14 (`actions/checkout` 4 → 7) quita el aviso de Node 20 obsoleto. La #19 (python 3.15-slim) tiene el CI en rojo.
+
 0. **Coches, marcas oficiales** (sondeado, nada implementado): Das WeltAuto devuelve 0 para VW y Audi, investigar si es fallo del scraper. Toyota Plus (`toyota.es/coches-segunda-mano`) no trae los coches en el HTML: los carga un componente JS desde `usc-webcomponents.toyota-europe.com` / `used-car-publisher.toyota-europe.com`; comprobar el `robots.txt` de esos hosts antes de usarlos. Audi.es da 403. Kia, Renault y Nissan sin mirar a fondo.
 
 1. Comprobar visualmente el interruptor Tecnología / Coches en el navegador (móvil incluido).
